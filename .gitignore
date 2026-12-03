@@ -76,6 +76,10 @@ backend/test_careerai.db
 uploads/
 backend/uploads/
 *.pdf
+vectorstores/
+data/vectorstores/
+*.faiss
+*.pkl
 
 # --------------------------------------------------------
 # 4. Node.js & Frontend Artifacts
@@ -113,4 +117,9 @@ Thumbs.db
 *.sublime-project
 *.swp
 *.swo
+
+# Vector databases & FAISS indexes
+data/vectorstores/
+data/
+
 

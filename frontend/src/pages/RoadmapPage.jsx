@@ -1,14 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Map,
-  Sparkles,
   CheckCircle2,
   Circle,
   RefreshCw,
-  Calendar,
-  Layers,
-  ChevronDown,
-  ChevronUp,
   AlertCircle,
   RotateCcw
 } from 'lucide-react';
@@ -27,25 +21,16 @@ const RoadmapPage = () => {
   const [regenerating, setRegenerating] = useState(false);
   const [error, setError] = useState('');
 
-  const fetchRoadmap = async () => {
-    try {
-      const res = await api.get('/roadmap');
-      setRoadmapData(res.data);
-    } catch (err) {
-      // If no roadmap exists yet, auto generate
-      await generateRoadmap();
-    } finally {
-      setLoading(false);
-    }
-  };
+  const targetRole = user?.target_role || 'Software Engineer';
+  const currentSkills = user?.skills;
 
-  const generateRoadmap = async () => {
+  const generateRoadmap = useCallback(async () => {
     setError('');
     setRegenerating(true);
     try {
       const res = await api.post('/roadmap/generate', {
-        target_role: user?.target_role || 'Software Engineer',
-        current_skills: user?.skills || [],
+        target_role: targetRole,
+        current_skills: currentSkills || [],
       });
       setRoadmapData(res.data);
       // Reset checklist and progress to 0% for the newly generated curriculum
@@ -56,7 +41,7 @@ const RoadmapPage = () => {
     } finally {
       setRegenerating(false);
     }
-  };
+  }, [targetRole, currentSkills]);
 
   const handleResetProgress = () => {
     setCompletedItems({});
@@ -64,8 +49,23 @@ const RoadmapPage = () => {
   };
 
   useEffect(() => {
-    fetchRoadmap();
-  }, [user?.target_role]);
+    if (!user?.name) return;
+    let active = true;
+    api
+      .get('/roadmap')
+      .then((res) => {
+        if (active) setRoadmapData(res.data);
+      })
+      .catch(async () => {
+        if (active) await generateRoadmap();
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.name, generateRoadmap]);
 
   const toggleItem = (key) => {
     const next = { ...completedItems, [key]: !completedItems[key] };
@@ -158,7 +158,7 @@ const RoadmapPage = () => {
         </div>
       ) : roadmapData?.roadmap?.weeks ? (
         <div className="space-y-6">
-          {roadmapData.roadmap.weeks.map((w, wIdx) => (
+          {roadmapData.roadmap.weeks.map((w) => (
             <div
               key={w.week}
               className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs hover:border-indigo-200 transition-all glow-card"

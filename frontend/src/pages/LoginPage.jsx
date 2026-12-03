@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Sparkles, Mail, Lock, AlertCircle, ArrowRight, Zap } from 'lucide-react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Sparkles, Mail, Lock, AlertCircle, CheckCircle2, ArrowRight, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const LoginPage = () => {
-  const [email, setEmail] = useState('');
+  const location = useLocation();
+  const [email, setEmail] = useState(location.state?.email || '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [successNotice, setSuccessNotice] = useState(location.state?.signupSuccess || '');
   const [loading, setLoading] = useState(false);
 
   const { login, register } = useAuth();
@@ -16,6 +18,7 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSuccessNotice('');
     setLoading(true);
 
     try {
@@ -32,16 +35,15 @@ const LoginPage = () => {
 
   const handleDemoLogin = async () => {
     setError('');
+    setSuccessNotice('');
     setLoading(true);
     const demoEmail = 'alex.dev@career.ai';
     const demoPass = 'CareerAI2026!';
 
     try {
-      // Attempt login
       await login(demoEmail, demoPass);
       navigate('/dashboard');
-    } catch (err) {
-      // If demo user does not exist yet, automatically register and login
+    } catch {
       try {
         await register(
           'Alex Morgan',
@@ -50,8 +52,9 @@ const LoginPage = () => {
           'Full Stack Developer',
           ['React', 'Node.js', 'FastAPI', 'PostgreSQL', 'Docker', 'TypeScript']
         );
+        await login(demoEmail, demoPass);
         navigate('/dashboard');
-      } catch (regErr) {
+      } catch {
         setError('Failed to initialize demo account. Please register manually.');
       }
     } finally {
@@ -78,6 +81,13 @@ const LoginPage = () => {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
         <div className="bg-slate-800/90 border border-slate-700/80 py-8 px-6 sm:px-10 rounded-2xl shadow-2xl backdrop-blur-xl">
+          {successNotice && (
+            <div className="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-sm flex items-start space-x-3">
+              <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-emerald-400 mt-0.5" />
+              <span>{successNotice}</span>
+            </div>
+          )}
+
           {error && (
             <div className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm flex items-start space-x-3">
               <AlertCircle className="w-5 h-5 flex-shrink-0 text-rose-400 mt-0.5" />
@@ -166,4 +176,3 @@ const LoginPage = () => {
 };
 
 export default LoginPage;
-

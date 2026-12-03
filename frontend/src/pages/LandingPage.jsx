@@ -6,13 +6,11 @@ import {
   BrainCircuit,
   Map,
   TrendingUp,
-  ShieldCheck,
   Zap,
   ArrowRight,
   CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import Navbar from '../components/layout/Navbar';
 
 const LandingPage = () => {
   const { isAuthenticated } = useAuth();

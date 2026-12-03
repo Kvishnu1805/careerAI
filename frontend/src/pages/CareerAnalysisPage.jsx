@@ -1,13 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
-  TrendingUp,
-  Sparkles,
   CheckCircle2,
   AlertTriangle,
   FolderGit2,
-  ArrowRight,
-  Briefcase,
-  Layers,
   RefreshCw,
   AlertCircle
 } from 'lucide-react';
@@ -18,16 +13,19 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 const CareerAnalysisPage = () => {
   const { user } = useAuth();
   const [analysis, setAnalysis] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchAnalysis = async () => {
+  const targetRole = user?.target_role || 'Software Engineer';
+  const currentSkills = user?.skills;
+
+  const fetchAnalysis = useCallback(async () => {
     setError('');
     setLoading(true);
     try {
       const res = await api.post('/career/analyze', {
-        target_role: user?.target_role || 'Software Engineer',
-        current_skills: user?.skills || [],
+        target_role: targetRole,
+        current_skills: currentSkills || [],
       });
       setAnalysis(res.data);
     } catch (err) {
@@ -35,11 +33,29 @@ const CareerAnalysisPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [targetRole, currentSkills]);
 
   useEffect(() => {
-    fetchAnalysis();
-  }, [user?.target_role]);
+    if (!user?.name) return;
+    let active = true;
+    api
+      .post('/career/analyze', {
+        target_role: targetRole,
+        current_skills: currentSkills || [],
+      })
+      .then((res) => {
+        if (active) setAnalysis(res.data);
+      })
+      .catch((err) => {
+        if (active) setError(err.response?.data?.detail || 'Failed to generate career analysis.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.name, targetRole, currentSkills]);
 
   return (
     <div className="space-y-8 animate-fadeIn w-full min-w-0">

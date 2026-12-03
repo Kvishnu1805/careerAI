@@ -32,7 +32,7 @@ const ResumeAnalyzerPage = () => {
       try {
         const res = await api.get('/resume');
         setResumeData(res.data);
-      } catch (err) {
+      } catch {
         // No resume uploaded yet
       } finally {
         setLoadingInitial(false);
@@ -94,9 +94,7 @@ const ResumeAnalyzerPage = () => {
       const res = await api.post('/resume/analyze', {
         target_role: user?.target_role || 'Software Engineer',
       });
-      // Refresh full resume
-      const fullRes = await api.get('/resume');
-      setResumeData(fullRes.data);
+      setResumeData((prev) => (prev ? { ...prev, analysis: res.data } : prev));
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to analyze resume with AI.');
     } finally {

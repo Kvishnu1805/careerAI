@@ -9,7 +9,6 @@ import {
   RotateCcw,
   Sparkles,
   Award,
-  Calendar,
   AlertCircle,
   Trash2
 } from 'lucide-react';

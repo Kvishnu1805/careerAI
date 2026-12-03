@@ -1,11 +1,7 @@
 import React, { useState } from 'react';
 import {
-  MessageSquareCode,
   Send,
-  Sparkles,
   Bot,
-  User,
-  BookOpen,
   BookmarkCheck,
   AlertCircle
 } from 'lucide-react';

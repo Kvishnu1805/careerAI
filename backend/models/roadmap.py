@@ -7,7 +7,7 @@ class Roadmap(Base):
     __tablename__ = "roadmaps"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     role = Column(String(255), nullable=False)
     # Stored week-by-week structure: { weeks: [ { week: int, topic: str, subtopics: [str] } ] }
     roadmap = Column(JSON, nullable=False)

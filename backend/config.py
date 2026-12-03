@@ -14,8 +14,8 @@ class Settings(BaseSettings):
     VERSION: str = "1.0.0"
     API_PREFIX: str = "/api"
     
-    # Database URL - Supports MySQL and fallback SQLite
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./careerai.db")
+    # Database URL - TiDB Cloud (Distributed MySQL)
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
     
     # JWT Auth
     JWT_SECRET: str = os.getenv("JWT_SECRET", "super-secret-careerai-key-change-in-prod-2026")

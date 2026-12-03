@@ -9,7 +9,7 @@ CareerAI is a full-stack AI platform built to accelerate career readiness. Candi
 ### 1. Prerequisites
 - **Python:** 3.10+ (tested on Python 3.14)
 - **Node.js:** v18+ (tested on Node.js v22)
-- **Database:** MySQL 8.0 (with automatic local SQLite fallback)
+- **Database:** TiDB Cloud Distributed MySQL (AWS Tokyo Managed)
 
 ### 2. Backend Setup
 ```bash
@@ -61,13 +61,13 @@ Open `http://127.0.0.1:5173` in your browser.
 │   ├── Routers: Profile, Resume, Career, Interview,     │
 │   │            Roadmap, Learn                          │
 │   ├── Services: AI Gateway, Resume Text, RAG Service   │
-│   └── Database Layer: SQLAlchemy (MySQL 8 / SQLite)    │
+│   └── Database Layer: SQLAlchemy (TiDB Cloud MySQL)    │
 └───────────────────────────┬────────────────────────────┘
                             ▼
        ┌────────────────────┼───────────────────┐
        ▼                    ▼                   ▼
 ┌──────────────┐     ┌──────────────┐    ┌──────────────┐
-│    MySQL     │     │  AI Service  │    │  ChromaDB /  │
+│  TiDB Cloud  │     │  AI Service  │    │  FAISS /     │
 │  (SQLAlchemy │     │ (Gemini/GPT  │    │ Knowledge    │
 │    Models)   │     │  Gateway)    │    │  Store (RAG) │
 └──────────────┘     └──────────────┘    └──────────────┘
@@ -77,7 +77,7 @@ Open `http://127.0.0.1:5173` in your browser.
 ```
 backend/
 ├── main.py                  # FastAPI app entrypoint, CORS, startup table sync
-├── database.py              # SQLAlchemy engine & session with MySQL + SQLite fallback
+├── database.py              # SQLAlchemy engine & session for TiDB Cloud MySQL
 ├── config.py                # Environment configuration loading
 ├── models/                  # SQLAlchemy ORM models with cascade delete
 │   ├── user.py              # User & Skill
@@ -114,14 +114,14 @@ backend/
 
 | Variable | Description | Default |
 |---|---|---|
-| `DATABASE_URL` | MySQL or SQLite connection URI | `sqlite:///./careerai.db` |
+| `DATABASE_URL` | TiDB Cloud (MySQL) connection URI with SSL cert | *(Configured in backend/.env)* |
 | `JWT_SECRET` | Secret key for signing JWT tokens | `super-secret-careerai-key...` |
 | `GEMINI_API_KEY` | Optional Google Gemini API key | *(Intelligent fallback active)* |
 | `OPENAI_API_KEY` | Optional OpenAI API key | *(Intelligent fallback active)* |
 
-*To connect directly to local MySQL:*
+*TiDB Cloud connection format:*
 ```env
-DATABASE_URL=mysql+pymysql://root:YOUR_PASSWORD@localhost:3306/careerai
+DATABASE_URL="mysql+pymysql://<user>:<password>@<tidb-gateway>:4000/careerai?ssl_ca=backend/certs/isrgrootx1.pem&ssl_verify_cert=true&ssl_verify_identity=true"
 ```
 
 ---

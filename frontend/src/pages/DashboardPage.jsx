@@ -8,22 +8,17 @@ import {
   Map,
   MessageSquareCode,
   ArrowRight,
-  CheckCircle2,
-  AlertCircle,
   Briefcase,
   Layers,
   Award
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
-import ScoreMeter from '../components/common/ScoreMeter';
-import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const DashboardPage = () => {
   const { user } = useAuth();
   const [resume, setResume] = useState(null);
   const [interviews, setInterviews] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadDashboardData = async () => {
@@ -41,8 +36,6 @@ const DashboardPage = () => {
         }
       } catch (err) {
         console.error('Error fetching dashboard info:', err);
-      } finally {
-        setLoading(false);
       }
     };
     loadDashboardData();
